@@ -27,6 +27,7 @@
 #include "NoiseGate.h"
 #include "PitchShift.h"
 #include "PostProcessor.h"
+#include "GlobalCompressor.h"
 #include "ImageGains.h"
 #include "Spread.h"
 #include "MergeMixer.h"
@@ -1445,6 +1446,8 @@ private:
   PitchShift pitchShift;
   PostProcessor postProcessor;
   PostProcessor::Params cachePost;
+  GlobalCompressor globalCompressor;
+  GlobalCompressor::Params cacheCompressor;
 
   // Raw APVTS parameter atomics, resolved once in the constructor. The audio
   // thread reads these every block; getRawParameterValue is a string-keyed
@@ -1513,6 +1516,8 @@ private:
     std::atomic<float>* postReverbSize = nullptr;
     std::atomic<float>* postReverbDamping = nullptr;
     std::atomic<float>* postReverbWidth = nullptr;
+    std::atomic<float>* compressorEnabled = nullptr;
+    std::atomic<float>* compressorThreshold = nullptr;
   } paramRefs;
   void resolveParamRefs();
 
