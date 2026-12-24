@@ -12,7 +12,8 @@
 #include <memory>
 #include <string>
 
-#include "block/BlockDetail.h"\n#include "block/PostDetail.h"
+#include "block/BlockDetail.h"
+#include "block/PostDetail.h"
 #include "gallery/ChainView.h"
 #include "services/Services.h"
 #include "widgets/AccessibleGroup.h"
@@ -36,7 +37,7 @@ public:
   ChainView& gallery() { return gallery_; }
   // The scroller in front: the detail's column while one is open, else
   // the gallery's lane.
-  DragScroller& scroller() { return detail_ != nullptr ? detail_->scroller() : gallery_.scroller(); }
+  DragScroller& scroller() { return postDetail_ != nullptr ? postDetail_->scroller() : (detail_ != nullptr ? detail_->scroller() : gallery_.scroller()); }
 
   void resized() override;
 
@@ -46,7 +47,8 @@ private:
 
   Services& services_;
   ChainView gallery_;
-  std::unique_ptr<BlockDetail> detail_;\n  std::unique_ptr<PostDetail> postDetail_;
+  std::unique_ptr<BlockDetail> detail_;
+  std::unique_ptr<PostDetail> postDetail_;
 };
 
 }  // namespace t3k::ui
