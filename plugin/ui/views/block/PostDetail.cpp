@@ -30,7 +30,7 @@ PostDetail::PostDetail(Services& s)
  : services_(s), scroller_(std::make_unique<DragScroller>(DragScroller::Axis::vertical)),
    back_(std::make_unique<BackLink>("POST",help::Key::backToChain)) {
  a11y::makeGroup(*this,"POST effects");
- back_->onClick=[this]{if(onBack)onBack();}; column_.addAndMakeVisible(*back_);
+ back_->onClick=[this]{if(onBack)onBack();}; column_.addAndMakeVisible(*back_);\n master_=std::make_unique<ParamPowerButton>(s.backend,"postEnabled",help::Key::pitchPower);column_.addAndMakeVisible(*master_);
  effects_.push_back(std::make_unique<EffectRow>(s,"LO-FI","postLofiEnabled",help::Key::pitchPower,
    std::initializer_list<std::pair<const char*,const char*>>{{"postLofiMix","Mix"},{"postLofiBits","Bits"},{"postLofiRate","Rate"}}));
  effects_.push_back(std::make_unique<EffectRow>(s,"CHORUS","postChorusEnabled",help::Key::pitchPower,
@@ -44,7 +44,7 @@ PostDetail::PostDetail(Services& s)
 }
 void PostDetail::resized(){
  scroller_->setBounds(getLocalBounds()); const int w=juce::jmin(800,getWidth()-48),x=(getWidth()-w)/2;
- back_->setBounds(x,24,150,22);int y=62;
+ back_->setBounds(x,24,150,22);master_->setTopLeftPosition(x+160,24);int y=62;
  for(auto& e:effects_){e->setBounds(x,y,w,104);y+=112;}
  column_.setSize(getWidth(),y+24);
 }
