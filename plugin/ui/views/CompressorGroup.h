@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "services/Services.h"
+#include "core/Theme.h"
 #include "widgets/DimGroup.h"
 #include "widgets/ParamControls.h"
 #include "widgets/AccessibleGroup.h"
