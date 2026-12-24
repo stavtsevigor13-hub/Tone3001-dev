@@ -176,6 +176,26 @@ void TONE3000Processor::resolveParamRefs() {
   paramRefs.pitchTonality = get("pitchTonality");
   paramRefs.pitchWindow = get("pitchWindow");
   paramRefs.pitchMix = get("pitchMix");
+  paramRefs.postEnabled = get("postEnabled");
+  paramRefs.postLofiEnabled = get("postLofiEnabled");
+  paramRefs.postLofiMix = get("postLofiMix");
+  paramRefs.postLofiBits = get("postLofiBits");
+  paramRefs.postLofiRate = get("postLofiRate");
+  paramRefs.postChorusEnabled = get("postChorusEnabled");
+  paramRefs.postChorusMix = get("postChorusMix");
+  paramRefs.postChorusRate = get("postChorusRate");
+  paramRefs.postChorusDepth = get("postChorusDepth");
+  paramRefs.postChorusTone = get("postChorusTone");
+  paramRefs.postDelayEnabled = get("postDelayEnabled");
+  paramRefs.postDelayMix = get("postDelayMix");
+  paramRefs.postDelayTime = get("postDelayTime");
+  paramRefs.postDelayFeedback = get("postDelayFeedback");
+  paramRefs.postDelayTone = get("postDelayTone");
+  paramRefs.postReverbEnabled = get("postReverbEnabled");
+  paramRefs.postReverbMix = get("postReverbMix");
+  paramRefs.postReverbSize = get("postReverbSize");
+  paramRefs.postReverbDamping = get("postReverbDamping");
+  paramRefs.postReverbWidth = get("postReverbWidth");
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createParameterLayout() {
@@ -381,6 +401,30 @@ juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createPar
   // Dry/wet Mix: the same linear blend as a block's Mix (0 = dry, 1 = the
   // pure shift, the default), so the dry signal can be mixed back in.
   layout.add(normParam("pitchMix", 44, 1.0f));
+
+  // Fixed global POST rack. Its parameters are host/session persistent but
+  // it is intentionally not represented by a movable ChainBlock.
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"postEnabled", 45}, "postEnabled", true));
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"postLofiEnabled", 46}, "postLofiEnabled", false));
+  layout.add(normParam("postLofiMix", 47, 0.5f));
+  layout.add(normParam("postLofiBits", 48, 0.65f));
+  layout.add(normParam("postLofiRate", 49, 0.65f));
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"postChorusEnabled", 50}, "postChorusEnabled", false));
+  layout.add(normParam("postChorusMix", 51, 0.25f));
+  layout.add(normParam("postChorusRate", 52, 0.35f));
+  layout.add(normParam("postChorusDepth", 53, 0.35f));
+  layout.add(normParam("postChorusTone", 54, 0.65f));
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"postDelayEnabled", 55}, "postDelayEnabled", false));
+  layout.add(normParam("postDelayMix", 56, 0.25f));
+  layout.add(normParam("postDelayTime", 57, 0.35f));
+  layout.add(normParam("postDelayFeedback", 58, 0.3f));
+  layout.add(normParam("postDelayTone", 59, 0.65f));
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"postReverbEnabled", 60}, "postReverbEnabled", false));
+  layout.add(normParam("postReverbMix", 61, 0.2f));
+  layout.add(normParam("postReverbSize", 62, 0.4f));
+  layout.add(normParam("postReverbDamping", 63, 0.5f));
+  layout.add(normParam("postReverbWidth", 64, 1.0f));
+
 
   return layout;
 }
@@ -986,6 +1030,7 @@ void TONE3000Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
   stereoOffset.prepare(sampleRate, samplesPerBlock);
   autoOffset.prepare(sampleRate);
   inputGate.prepare(sampleRate);
+  postProcessor.prepare(sampleRate, juce::jmax(1, samplesPerBlock));
 
   // Chain-edit fade: host-rate. Primed audible normally, but a device can
   // start while a fade session holds the chain (launch: state restore arms
@@ -1185,6 +1230,21 @@ void TONE3000Processor::updateCachedParameters() {
   updateFloat(cacheGateRange, paramRefs.gateRange);
   updateFloat(cacheTargetLoudness, paramRefs.targetLoudness);
   updateFloat(cacheInputCalibrationLevel, paramRefs.inputCalibrationLevel);
+  updateFloat(cachePost.loFiMix, paramRefs.postLofiMix);
+  updateFloat(cachePost.loFiBits, paramRefs.postLofiBits);
+  updateFloat(cachePost.loFiRate, paramRefs.postLofiRate);
+  updateFloat(cachePost.chorusMix, paramRefs.postChorusMix);
+  updateFloat(cachePost.chorusRate, paramRefs.postChorusRate);
+  updateFloat(cachePost.chorusDepth, paramRefs.postChorusDepth);
+  updateFloat(cachePost.chorusTone, paramRefs.postChorusTone);
+  updateFloat(cachePost.delayMix, paramRefs.postDelayMix);
+  updateFloat(cachePost.delayTime, paramRefs.postDelayTime);
+  updateFloat(cachePost.delayFeedback, paramRefs.postDelayFeedback);
+  updateFloat(cachePost.delayTone, paramRefs.postDelayTone);
+  updateFloat(cachePost.reverbMix, paramRefs.postReverbMix);
+  updateFloat(cachePost.reverbSize, paramRefs.postReverbSize);
+  updateFloat(cachePost.reverbDamping, paramRefs.postReverbDamping);
+  updateFloat(cachePost.reverbWidth, paramRefs.postReverbWidth);
 
   auto loadBool = [](const std::atomic<float>* param) { return param->load() > 0.5f; };
   cacheCalibrateInput = loadBool(paramRefs.calibrateInput);
@@ -1202,6 +1262,11 @@ void TONE3000Processor::updateCachedParameters() {
   cacheChainSoloRight = loadBool(paramRefs.chainSoloRight);
   cacheChainInvertLeft = loadBool(paramRefs.chainInvertLeft);
   cacheChainInvertRight = loadBool(paramRefs.chainInvertRight);
+  cachePost.enabled = loadBool(paramRefs.postEnabled);
+  cachePost.loFiEnabled = loadBool(paramRefs.postLofiEnabled);
+  cachePost.chorusEnabled = loadBool(paramRefs.postChorusEnabled);
+  cachePost.delayEnabled = loadBool(paramRefs.postDelayEnabled);
+  cachePost.reverbEnabled = loadBool(paramRefs.postReverbEnabled);
 
   // Pitch shift, in the engine's units. STEP rounds the shift to whole
   // semitones here, so the engine never sees the toggle and a host that
@@ -2219,6 +2284,10 @@ void TONE3000Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
   // EQ section (global 3-band tone stack), post-chain.
   // ##########
   processToneStack(buffer);
+
+  // Fixed POST rack: after the complete chain and global tone stack, before
+  // the auto-align output mute and final output gain.
+  postProcessor.process(buffer, cachePost);
 
   // ##########
   // Auto-align probe mute: fades the output before the probe starts, holds
