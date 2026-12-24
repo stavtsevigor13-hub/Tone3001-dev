@@ -26,6 +26,7 @@
 #include "MidiMapper.h"
 #include "NoiseGate.h"
 #include "PitchShift.h"
+#include "PostProcessor.h"
 #include "ImageGains.h"
 #include "Spread.h"
 #include "MergeMixer.h"
@@ -1442,6 +1443,8 @@ private:
   // adds is reported from the message thread (see updateLatency), never
   // from processBlock.
   PitchShift pitchShift;
+  PostProcessor postProcessor;
+  PostProcessor::Params cachePost;
 
   // Raw APVTS parameter atomics, resolved once in the constructor. The audio
   // thread reads these every block; getRawParameterValue is a string-keyed
@@ -1490,6 +1493,26 @@ private:
     std::atomic<float>* pitchTonality = nullptr;
     std::atomic<float>* pitchWindow = nullptr;
     std::atomic<float>* pitchMix = nullptr;
+    std::atomic<float>* postEnabled = nullptr;
+    std::atomic<float>* postLofiEnabled = nullptr;
+    std::atomic<float>* postLofiMix = nullptr;
+    std::atomic<float>* postLofiBits = nullptr;
+    std::atomic<float>* postLofiRate = nullptr;
+    std::atomic<float>* postChorusEnabled = nullptr;
+    std::atomic<float>* postChorusMix = nullptr;
+    std::atomic<float>* postChorusRate = nullptr;
+    std::atomic<float>* postChorusDepth = nullptr;
+    std::atomic<float>* postChorusTone = nullptr;
+    std::atomic<float>* postDelayEnabled = nullptr;
+    std::atomic<float>* postDelayMix = nullptr;
+    std::atomic<float>* postDelayTime = nullptr;
+    std::atomic<float>* postDelayFeedback = nullptr;
+    std::atomic<float>* postDelayTone = nullptr;
+    std::atomic<float>* postReverbEnabled = nullptr;
+    std::atomic<float>* postReverbMix = nullptr;
+    std::atomic<float>* postReverbSize = nullptr;
+    std::atomic<float>* postReverbDamping = nullptr;
+    std::atomic<float>* postReverbWidth = nullptr;
   } paramRefs;
   void resolveParamRefs();
 
