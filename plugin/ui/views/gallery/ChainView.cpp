@@ -365,6 +365,9 @@ void ChainView::layoutColumn() {
     x += tail.getWidth();
   }
 
+  x += gap;
+  postTile_->setBounds(x, middle, tile, tile);
+  x += tile;
   column_->setSize(std::max(scroller_->getWidth(), x + gallery::kEdgeFadeWidth), height);
   column_->repaint();
 
