@@ -9,7 +9,8 @@ void GlobalCompressor::prepare(double sampleRate) noexcept {
 void GlobalCompressor::reset() noexcept { envelope = 0.0f; }
 
 void GlobalCompressor::process(juce::AudioBuffer<float>& buffer, const Params& p) noexcept {
-  if (!p.enabled || buffer.getNumSamples() == 0) return;
+  if (!p.enabled) { reset(); return; }
+  if (buffer.getNumSamples() == 0) return;
   const int channels = juce::jmin(2, buffer.getNumChannels());
   if (channels == 0) return;
   const float attack = std::exp(-1.0f / (0.001f * juce::jmax(0.1f, p.attackMs) * static_cast<float>(sampleRateHz)));
