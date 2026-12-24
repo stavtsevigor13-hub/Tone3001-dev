@@ -56,6 +56,10 @@ const std::vector<juce::String>& TONE3000Processor::presetParameterIds() {
       "alignDiffuseEnabled",
       "chainPanLeft",   "chainPanRight",    "chainPanLinked",
       "chainInvertLeft", "chainInvertRight",
+      "postEnabled", "postLofiEnabled", "postLofiMix", "postLofiBits", "postLofiRate",
+      "postChorusEnabled", "postChorusMix", "postChorusRate", "postChorusDepth", "postChorusTone",
+      "postDelayEnabled", "postDelayMix", "postDelayTime", "postDelayFeedback", "postDelayTone",
+      "postReverbEnabled", "postReverbMix", "postReverbSize", "postReverbDamping", "postReverbWidth",
   };
   return ids;
 }
