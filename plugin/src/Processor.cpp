@@ -428,7 +428,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createPar
   layout.add(normParam("postReverbWidth", 64, 1.0f));
 
   layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"compressorEnabled", 65}, "compressorEnabled", false));
-  layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"compressorThreshold", 66}, "compressorThreshold", juce::NormalisableRange<float>(-60.0f, 0.0f, 0.01f), -24.0f));
+  layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"compressorThreshold", 66}, "compressorThreshold", juce::NormalisableRange<float>(-80.0f, 0.0f, 0.01f), -24.0f));
 
 
   return layout;
