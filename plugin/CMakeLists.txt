@@ -403,6 +403,8 @@ target_sources(${PROJECT_NAME}
         src/TunerDetector.cpp
         include/PitchShift.h
         src/PitchShift.cpp
+        include/PostProcessor.h
+        src/PostProcessor.cpp
 )
 
 # Include GUI for Desktop builds
