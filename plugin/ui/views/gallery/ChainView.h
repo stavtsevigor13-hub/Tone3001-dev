@@ -48,7 +48,7 @@ public:
   std::function<void(ChainSide side, const std::string& targetBlockId)> onSelectTone;
 
   // Keyboard focus to a block's tile, or the first control if it is gone.
-  void focusTile(const std::string& blockId);
+  void focusTile(const std::string& blockId);\n  void focusPostTile();
 
   // The lane: the main screen's scroller.
   DragScroller& scroller() { return *scroller_; }
@@ -65,7 +65,7 @@ public:
   bool tileKey(GalleryTile& tile, const juce::KeyPress& key) override;
 
 private:
-  class Ghost;
+  class Ghost;\n  class PostTile;
   class Column;
   // The items of every lane, indexed by ChainSide.
   struct Lanes {
@@ -130,7 +130,7 @@ private:
 
   StereoPanRail rail_;
   std::unique_ptr<DragScroller> scroller_;
-  std::unique_ptr<Column> column_;
+  std::unique_ptr<Column> column_;\n  std::unique_ptr<PostTile> postTile_;
   bool restorePending_ = true;
   std::array<std::unique_ptr<GalleryLane>, kNumLanes> laneViews_;  // by ChainSide
   Junction branchPoint_, mergePoint_;
