@@ -1518,6 +1518,8 @@ private:
     std::atomic<float>* postReverbWidth = nullptr;
     std::atomic<float>* compressorEnabled = nullptr;
     std::atomic<float>* compressorThreshold = nullptr;
+    std::atomic<float>* compressorRatio = nullptr;
+    std::atomic<float>* compressorMix = nullptr;
   } paramRefs;
   void resolveParamRefs();
 
