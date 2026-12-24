@@ -19,7 +19,7 @@ private:
  Services& services_;
  std::unique_ptr<DragScroller> scroller_;
  juce::Component column_;
- std::unique_ptr<BackLink> back_;
+ std::unique_ptr<BackLink> back_;\n std::unique_ptr<ParamPowerButton> master_;
  std::vector<std::unique_ptr<EffectRow>> effects_;
 };
 }
