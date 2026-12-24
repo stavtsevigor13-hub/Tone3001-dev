@@ -8,7 +8,6 @@ Knob::Options thresholdOptions() {
   o.defaultValue=static_cast<float>(scales::compressorThresholdDb().fromDisplay(-24.0)); o.help=help::Key::compressor;
   return o;
 }
-}
 Knob::Options ratioOptions() {
   Knob::Options o; o.label="Ratio"; o.size=theme::kKnobSizeSecondary; o.thumb=Knob::Thumb::secondary;
   o.scale=&scales::compressorRatio(); o.defaultValue=3.0f/11.0f; o.help=help::Key::compressorRatio; return o;
@@ -31,7 +30,7 @@ CompressorGroup::CompressorGroup(Services& services)
 void CompressorGroup::resized(){
  const int baseline=getHeight()-Knob::kEditorOverflow;
  const int lift=theme::faceplateChromeLift(theme::kKnobSizeSecondary);
- dim_.setBounds(0,0,theme::kKnobSizeSecondary,getHeight());
+ dim_.setBounds(0,0,3*theme::kKnobSizeSecondary+2*kKnobGap,getHeight());
  threshold_.setTopLeftPosition(0,0);
  ratio_.setTopLeftPosition(theme::kKnobSizeSecondary+kKnobGap,0);
  mix_.setTopLeftPosition(2*(theme::kKnobSizeSecondary+kKnobGap),0);
