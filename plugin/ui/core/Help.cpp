@@ -89,7 +89,7 @@ std::map<Key, String> buildTable() {
       "Buffer", "shifter delay buffer, 20-60 ms. Short: less latency · long: cleaner, more latency.");
   t[Key::pitchMix] =
       knobDesktop("Mix", "dry/shifted blend. 100%: pure shift · lower: mix the dry back in.");
-  t[Key::compressor] = knobDesktop("Compressor", "input compression threshold, -80 to 0 dB. Fixed 4:1 ratio, 10 ms attack and 100 ms release.");
+  t[Key::compressor] = knobDesktop("Compressor", "input compression threshold, -80 to 0 dB. Ratio is adjustable; attack is 10 ms and release is 100 ms.");
   t[Key::compressorPower] = U("Compressor Power: global input compressor on/off.");
   t[Key::compressorRatio] = knobDesktop("Ratio", "compression ratio, 1:1 to 12:1.");
   t[Key::compressorMix] = knobDesktop("Mix", "parallel compression blend. 100%: fully compressed signal.");
