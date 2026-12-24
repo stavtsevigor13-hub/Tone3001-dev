@@ -46,6 +46,7 @@ void ChainScreen::openDetail(const std::string& blockId) {
 }
 
 bool ChainScreen::back() {
+  if (postDetail_) { if (postDetail_->onBack) postDetail_->onBack(); return true; }
   if (!detail_) return false;
   detail_->onBack();
   return true;
@@ -53,6 +54,14 @@ bool ChainScreen::back() {
 
 void ChainScreen::closeDetail() {
   services_.prefs.session.erase(UiPrefs::kDetailBlockId);
+  if (postDetail_) {
+    const bool focusInside = postDetail_->hasKeyboardFocus(true);
+    postDetail_.reset();
+    gallery_.setVisible(true);
+    resized();
+    if (focusInside) gallery_.focusPostTile();
+    return;
+  }
   if (!detail_) return;
   // The keyboard was in the card: back to the tile it was opened from.
   const bool focusInside = detail_->hasKeyboardFocus(true);
