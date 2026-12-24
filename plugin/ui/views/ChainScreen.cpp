@@ -16,7 +16,7 @@ ChainScreen::ChainScreen(Services& services) : services_(services), gallery_(ser
   const auto saved = services_.prefs.session.find(UiPrefs::kDetailBlockId);
   if (saved != services_.prefs.session.end() && saved->second.isNotEmpty()) {
     const auto id = saved->second.toStdString();
-    if (services_.chain.state().findBlock(id) != nullptr)
+    if (id=="__post__" || services_.chain.state().findBlock(id) != nullptr)
       openDetail(id);
     else
       services_.prefs.session.erase(UiPrefs::kDetailBlockId);
@@ -27,7 +27,7 @@ ChainScreen::~ChainScreen() = default;
 
 void ChainScreen::openDetail(const std::string& blockId) {
   services_.prefs.session[UiPrefs::kDetailBlockId] = juce::String(blockId);
-  detail_ = std::make_unique<BlockDetail>(services_, blockId);
+  if(blockId=="__post__"){postDetail_=std::make_unique<PostDetail>(services_);postDetail_->onBack=[this]{juce::MessageManager::callAsync([safe=juce::Component::SafePointer<ChainScreen>(this)]{if(safe!=nullptr)safe->closeDetail();});};addAndMakeVisible(*postDetail_);gallery_.setVisible(false);resized();return;}\n  detail_ = std::make_unique<BlockDetail>(services_, blockId);
   // The card may ask to close from inside a chain listener callback (its
   // block vanished); tear it down once that callback has unwound.
   detail_->onBack = [this] {
@@ -69,7 +69,7 @@ void ChainScreen::returnToGallery() {
 
 void ChainScreen::resized() {
   gallery_.setBounds(getLocalBounds());
-  if (detail_) detail_->setBounds(getLocalBounds());
+  if (detail_) detail_->setBounds(getLocalBounds());\n  if(postDetail_)postDetail_->setBounds(getLocalBounds());
 }
 
 }  // namespace t3k::ui
