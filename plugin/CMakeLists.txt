@@ -405,6 +405,8 @@ target_sources(${PROJECT_NAME}
         src/PitchShift.cpp
         include/PostProcessor.h
         src/PostProcessor.cpp
+        include/GlobalCompressor.h
+        src/GlobalCompressor.cpp
 )
 
 # Include GUI for Desktop builds
