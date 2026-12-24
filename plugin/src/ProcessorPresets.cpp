@@ -60,7 +60,7 @@ const std::vector<juce::String>& TONE3000Processor::presetParameterIds() {
       "postChorusEnabled", "postChorusMix", "postChorusRate", "postChorusDepth", "postChorusTone",
       "postDelayEnabled", "postDelayMix", "postDelayTime", "postDelayFeedback", "postDelayTone",
       "postReverbEnabled", "postReverbMix", "postReverbSize", "postReverbDamping", "postReverbWidth",
-      "compressorEnabled", "compressorThreshold",
+      "compressorEnabled", "compressorThreshold", "compressorRatio", "compressorMix",
   };
   return ids;
 }
