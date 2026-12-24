@@ -392,6 +392,7 @@ void Faceplate::resized() {
   // cluster leaves the row and four peers spread).
   const int inputW = primary + (inputMode_->isVisible() ? kGroupGap + inputMode_->getWidth() : 0);
   const bool gate = gate_.isVisible(), pitch = pitch_.isVisible();
+  const bool compressor = compressor_.isVisible();
   const int effectsW =
       (gate ? GateGroup::kWidth : 0) + ((gate && pitch) ? kEffectsGap : 0) + (pitch ? PitchGroup::kWidth : 0) +
       (compressor ? ((gate || pitch) ? kEffectsGap : 0) + CompressorGroup::kWidth : 0);
