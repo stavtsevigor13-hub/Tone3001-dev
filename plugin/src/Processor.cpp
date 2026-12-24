@@ -198,6 +198,8 @@ void TONE3000Processor::resolveParamRefs() {
   paramRefs.postReverbWidth = get("postReverbWidth");
   paramRefs.compressorEnabled = get("compressorEnabled");
   paramRefs.compressorThreshold = get("compressorThreshold");
+  paramRefs.compressorRatio = get("compressorRatio");
+  paramRefs.compressorMix = get("compressorMix");
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createParameterLayout() {
@@ -429,6 +431,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createPar
 
   layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"compressorEnabled", 65}, "compressorEnabled", false));
   layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"compressorThreshold", 66}, "compressorThreshold", juce::NormalisableRange<float>(-80.0f, 0.0f, 0.01f), -24.0f));
+  layout.add(normParam("compressorRatio", 67, 3.0f / 11.0f));
+  layout.add(normParam("compressorMix", 68, 1.0f));
 
 
   return layout;
@@ -1275,6 +1279,8 @@ void TONE3000Processor::updateCachedParameters() {
   cachePost.reverbEnabled = loadBool(paramRefs.postReverbEnabled);
   cacheCompressor.enabled = loadBool(paramRefs.compressorEnabled);
   cacheCompressor.thresholdDb = paramRefs.compressorThreshold->load();
+  cacheCompressor.ratio = 1.0f + paramRefs.compressorRatio->load() * 11.0f;
+  cacheCompressor.mix = paramRefs.compressorMix->load();
 
   // Pitch shift, in the engine's units. STEP rounds the shift to whole
   // semitones here, so the engine never sees the toggle and a host that
