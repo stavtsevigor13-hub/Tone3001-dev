@@ -196,6 +196,8 @@ void TONE3000Processor::resolveParamRefs() {
   paramRefs.postReverbSize = get("postReverbSize");
   paramRefs.postReverbDamping = get("postReverbDamping");
   paramRefs.postReverbWidth = get("postReverbWidth");
+  paramRefs.compressorEnabled = get("compressorEnabled");
+  paramRefs.compressorThreshold = get("compressorThreshold");
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createParameterLayout() {
@@ -424,6 +426,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout TONE3000Processor::createPar
   layout.add(normParam("postReverbSize", 62, 0.4f));
   layout.add(normParam("postReverbDamping", 63, 0.5f));
   layout.add(normParam("postReverbWidth", 64, 1.0f));
+
+  layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{"compressorEnabled", 65}, "compressorEnabled", false));
+  layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{"compressorThreshold", 66}, "compressorThreshold", juce::NormalisableRange<float>(-60.0f, 0.0f, 0.01f), -24.0f));
 
 
   return layout;
@@ -1030,6 +1035,7 @@ void TONE3000Processor::prepareToPlay(double sampleRate, int samplesPerBlock) {
   stereoOffset.prepare(sampleRate, samplesPerBlock);
   autoOffset.prepare(sampleRate);
   inputGate.prepare(sampleRate);
+  globalCompressor.prepare(sampleRate);
   postProcessor.prepare(sampleRate, juce::jmax(1, samplesPerBlock));
 
   // Chain-edit fade: host-rate. Primed audible normally, but a device can
@@ -1267,6 +1273,8 @@ void TONE3000Processor::updateCachedParameters() {
   cachePost.chorusEnabled = loadBool(paramRefs.postChorusEnabled);
   cachePost.delayEnabled = loadBool(paramRefs.postDelayEnabled);
   cachePost.reverbEnabled = loadBool(paramRefs.postReverbEnabled);
+  cacheCompressor.enabled = loadBool(paramRefs.compressorEnabled);
+  cacheCompressor.thresholdDb = paramRefs.compressorThreshold->load();
 
   // Pitch shift, in the engine's units. STEP rounds the shift to whole
   // semitones here, so the engine never sees the toggle and a host that
@@ -2095,6 +2103,13 @@ void TONE3000Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mid
     T3K_PROFILE_STAGE("PitchShift");
     pitchShift.setParams(cachePitch);
     pitchShift.process(buffer);
+  }
+
+  // Global compressor follows the gate/pitch input controls and precedes
+  // every model/IR lane, matching its position on the faceplate.
+  if (cacheCompressor.enabled) {
+    T3K_PROFILE_STAGE("Compressor");
+    globalCompressor.process(buffer, cacheCompressor);
   }
 
   // #########################
