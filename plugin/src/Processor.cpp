@@ -1135,6 +1135,7 @@ void TONE3000Processor::releaseResources() {
   trebleFilter.reset();
   dcBlocker.reset();
   inputGate.reset();
+  globalCompressor.reset();
 }
 
 bool TONE3000Processor::isBusesLayoutSupported(const BusesLayout& layouts) const {
