@@ -34,6 +34,7 @@ void PostProcessor::reset() {
     chorusWrite[ch] = delayWrite[ch] = 0;
     reverbWrite[ch].fill(0);
     chorusLowpass[ch] = delayLowpass[ch] = heldSample[ch] = 0.0f;
+    reverbLowpass[ch].fill(0.0f);
   }
   loFiCounter = 0;
   chorusPhase = 0.0f;
@@ -134,8 +135,8 @@ void PostProcessor::process(juce::AudioBuffer<float>& buffer, const Params& p) n
           auto& ring = reverbBuffer[ch][line];
           auto& write = reverbWrite[ch][line];
           const float delayed = ring[static_cast<size_t>(write)];
-          const float filtered = delayed * (1.0f - damping) + chorusLowpass[ch] * damping;
-          ring[static_cast<size_t>(write)] = input * 0.25f + filtered * feedback;
+          reverbLowpass[ch][line] += damping * (delayed - reverbLowpass[ch][line]);
+          ring[static_cast<size_t>(write)] = input * 0.25f + reverbLowpass[ch][line] * feedback;
           write = (write + 1) % static_cast<int>(ring.size());
           sum += delayed;
         }
