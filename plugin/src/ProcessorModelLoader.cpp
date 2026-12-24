@@ -4,6 +4,7 @@
 #include "json.hpp"
 #include "NAM/standard/a2/model.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <mutex>
@@ -1037,7 +1038,23 @@ TONE3000Processor::PreparedBlockModel TONE3000Processor::prepareBlockModelOffThr
       // a JUCE UTF-8 string mis-decodes non-ASCII characters (model names, user
       // temp dirs) on Windows and the load fails silently.
       const nlohmann::json config =
-          nlohmann::json::parse(modelData.begin(), modelData.end());
+    nlohmann::json::parse(modelData.begin(), modelData.end());
+
+if (!config.is_object()) {
+  throw std::runtime_error(
+      "Invalid NAM model: root JSON value must be an object.");
+}
+
+constexpr std::array<const char*, 4> requiredKeys{
+    "version", "architecture", "config", "weights"};
+
+for (const auto* key : requiredKeys) {
+  if (config.find(key) == config.end()) {
+    throw std::runtime_error(
+        "Invalid NAM model: missing required key \"" +
+        std::string(key) + "\".");
+  }
+}
 
       // Oversampling: phase-safe architectures get one native-rate instance
       // per phase (see NamEngine.h); anything else runs a single instance
