@@ -256,7 +256,7 @@ Faceplate::Faceplate(Services& services)
   // the power switches ask for.
   addChildComponent(gate_);
   addChildComponent(pitch_);
-  addChildComponent(compressor_);
+  addAndMakeVisible(compressor_);
 
   // Powered-off section: knobs + labels dim and go inert; the power button
   // stays outside the dimmed wrapper, bright and clickable.
