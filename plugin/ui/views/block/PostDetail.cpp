@@ -30,7 +30,8 @@ PostDetail::PostDetail(Services& s)
  : services_(s), scroller_(std::make_unique<DragScroller>(DragScroller::Axis::vertical)),
    back_(std::make_unique<BackLink>("POST",help::Key::backToChain)) {
  a11y::makeGroup(*this,"POST effects");
- back_->onClick=[this]{if(onBack)onBack();}; column_.addAndMakeVisible(*back_);\n master_=std::make_unique<ParamPowerButton>(s.backend,"postEnabled",help::Key::pitchPower);column_.addAndMakeVisible(*master_);
+ back_->onClick=[this]{if(onBack)onBack();}; column_.addAndMakeVisible(*back_);
+ master_=std::make_unique<ParamPowerButton>(s.backend,"postEnabled",help::Key::pitchPower);column_.addAndMakeVisible(*master_);
  effects_.push_back(std::make_unique<EffectRow>(s,"LO-FI","postLofiEnabled",help::Key::pitchPower,
    std::initializer_list<std::pair<const char*,const char*>>{{"postLofiMix","Mix"},{"postLofiBits","Bits"},{"postLofiRate","Rate"}}));
  effects_.push_back(std::make_unique<EffectRow>(s,"CHORUS","postChorusEnabled",help::Key::pitchPower,
