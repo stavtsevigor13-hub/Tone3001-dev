@@ -22,6 +22,7 @@
 #include <memory>
 
 #include "GateGroup.h"
+#include "CompressorGroup.h"
 #include "PitchGroup.h"
 #include "StereoImageGroup.h"
 #include "core/Design.h"
@@ -67,6 +68,7 @@ private:
   // power is (the bindings watch the power switches for the latter).
   GateGroup gate_;
   PitchGroup pitch_;
+  CompressorGroup compressor_;
   ParamBinding gateEnabled_, pitchEnabled_;
 
   DimGroup toneDim_;
