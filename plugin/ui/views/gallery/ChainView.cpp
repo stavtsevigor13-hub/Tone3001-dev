@@ -8,7 +8,7 @@
 #include "core/Help.h"
 #include "core/Paint.h"
 #include "core/Theme.h"
-#include "widgets/Popover.h"
+#include "widgets/Popover.h"\n#include "widgets/Clickable.h"
 
 namespace t3k::ui {
 
@@ -48,7 +48,18 @@ private:
   juce::Image image_;
 };
 
-// The lanes column inside the scroller: the lanes, and the rails that meet
+class ChainView::PostTile : public Clickable {
+public:
+ PostTile():Clickable("POST effects"){setHelpText("Fixed post-effects rack. Enter opens controls.");setMouseCursor(juce::MouseCursor::PointingHandCursor);onClick=[this]{if(onOpen)onOpen();};}
+ std::function<void()> onOpen;
+ void paintButton(juce::Graphics& g,bool highlighted,bool) override{
+  auto r=getLocalBounds().toFloat();g.setColour(theme::kSurfaceRaised);g.fillRoundedRectangle(r.reduced(1),8);
+  g.setColour(highlighted?theme::kWhite:theme::kBorder);g.drawRoundedRectangle(r.reduced(1),8,1);
+  g.setColour(theme::kWhite);g.setFont(Fonts::mono(16,true));g.drawText("POST",getLocalBounds().withTrimmedTop(getHeight()/3),juce::Justification::centred);
+  g.setColour(theme::kMuted);g.setFont(Fonts::sans(10));g.drawText("Lo-Fi · Chorus",4,getHeight()/2+12,getWidth()-8,14,juce::Justification::centred);g.drawText("Delay · Reverb",4,getHeight()/2+26,getWidth()-8,14,juce::Justification::centred);
+ }
+};
+\n// The lanes column inside the scroller: the lanes, and the rails that meet
 // at the branch and merge points, drawn with the same lines as the lane
 // rails. On a single row (mono) the rows coincide and a point is a straight
 // rail.
@@ -121,13 +132,13 @@ ChainView::ChainView(Services& services)
     if (services_.chain.clearMerge() && keyboard) focusRouting(mergePoint_, ahead);
   });
   column_->addChildComponent(*branchPoint_.dot);
-  column_->addChildComponent(*mergePoint_.dot);
+  column_->addChildComponent(*mergePoint_.dot);\n  postTile_=std::make_unique<PostTile>();\n  postTile_->onOpen=[this]{if(onOpenBlock)onOpenBlock("__post__");};\n  column_->addAndMakeVisible(*postTile_);
   column_->points = {&branchPoint_, &mergePoint_};
   // Tab walks the column in signal order.
   int order = 0;
   for (juce::Component* c : std::initializer_list<juce::Component*>{
            &lane(ChainSide::head), branchPoint_.dot.get(), &lane(ChainSide::left), &lane(ChainSide::right),
-           mergePoint_.dot.get(), &lane(ChainSide::tail)})
+           mergePoint_.dot.get(), &lane(ChainSide::tail), postTile_.get()})
     c->setExplicitFocusOrder(++order);
 
   services_.chain.addListener(this);
@@ -236,7 +247,7 @@ void ChainView::focusRouting(const Junction& point, const std::vector<std::strin
   if (!lane(ChainSide::left).focusGap({}) && !lane(ChainSide::right).focusGap({})) a11y::focusFirst(*this);
 }
 
-void ChainView::focusTile(const std::string& blockId) {
+void ChainView::focusPostTile(){if(postTile_&&postTile_->isShowing())postTile_->grabKeyboardFocus();}\n\nvoid ChainView::focusTile(const std::string& blockId) {
   GalleryTile* tile = nullptr;
   if (const auto side = lanes_.sideOf(blockId)) tile = lane(*side).tileFor(blockId);
   if (tile != nullptr && tile->isShowing()) tile->grabKeyboardFocus();
