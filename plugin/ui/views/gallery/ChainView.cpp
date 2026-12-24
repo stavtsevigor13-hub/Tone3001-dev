@@ -8,7 +8,8 @@
 #include "core/Help.h"
 #include "core/Paint.h"
 #include "core/Theme.h"
-#include "widgets/Popover.h"\n#include "widgets/Clickable.h"
+#include "widgets/Popover.h"
+#include "widgets/Clickable.h"
 
 namespace t3k::ui {
 
@@ -59,7 +60,8 @@ public:
   g.setColour(theme::kMuted);g.setFont(Fonts::sans(10));g.drawText("Lo-Fi · Chorus",4,getHeight()/2+12,getWidth()-8,14,juce::Justification::centred);g.drawText("Delay · Reverb",4,getHeight()/2+26,getWidth()-8,14,juce::Justification::centred);
  }
 };
-\n// The lanes column inside the scroller: the lanes, and the rails that meet
+
+// The lanes column inside the scroller: the lanes, and the rails that meet
 // at the branch and merge points, drawn with the same lines as the lane
 // rails. On a single row (mono) the rows coincide and a point is a straight
 // rail.
@@ -132,7 +134,10 @@ ChainView::ChainView(Services& services)
     if (services_.chain.clearMerge() && keyboard) focusRouting(mergePoint_, ahead);
   });
   column_->addChildComponent(*branchPoint_.dot);
-  column_->addChildComponent(*mergePoint_.dot);\n  postTile_=std::make_unique<PostTile>();\n  postTile_->onOpen=[this]{if(onOpenBlock)onOpenBlock("__post__");};\n  column_->addAndMakeVisible(*postTile_);
+  column_->addChildComponent(*mergePoint_.dot);
+  postTile_=std::make_unique<PostTile>();
+  postTile_->onOpen=[this]{if(onOpenBlock)onOpenBlock("__post__");};
+  column_->addAndMakeVisible(*postTile_);
   column_->points = {&branchPoint_, &mergePoint_};
   // Tab walks the column in signal order.
   int order = 0;
@@ -247,7 +252,9 @@ void ChainView::focusRouting(const Junction& point, const std::vector<std::strin
   if (!lane(ChainSide::left).focusGap({}) && !lane(ChainSide::right).focusGap({})) a11y::focusFirst(*this);
 }
 
-void ChainView::focusPostTile(){if(postTile_&&postTile_->isShowing())postTile_->grabKeyboardFocus();}\n\nvoid ChainView::focusTile(const std::string& blockId) {
+void ChainView::focusPostTile(){if(postTile_&&postTile_->isShowing())postTile_->grabKeyboardFocus();}
+
+void ChainView::focusTile(const std::string& blockId) {
   GalleryTile* tile = nullptr;
   if (const auto side = lanes_.sideOf(blockId)) tile = lane(*side).tileFor(blockId);
   if (tile != nullptr && tile->isShowing()) tile->grabKeyboardFocus();
