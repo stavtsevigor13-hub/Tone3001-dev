@@ -227,6 +227,7 @@ Faceplate::Faceplate(Services& services)
       inputMode_(std::make_unique<InputModeButton>(services)),
       gate_(services),
       pitch_(services),
+      compressor_(services),
       gateEnabled_(services.backend, "gateEnabled"),
       pitchEnabled_(services.backend, "pitchEnabled"),
       bass_(services.backend, "toneBass",
@@ -255,6 +256,7 @@ Faceplate::Faceplate(Services& services)
   // the power switches ask for.
   addChildComponent(gate_);
   addChildComponent(pitch_);
+  addChildComponent(compressor_);
 
   // Powered-off section: knobs + labels dim and go inert; the power button
   // stays outside the dimmed wrapper, bright and clickable.
@@ -281,7 +283,7 @@ Faceplate::Faceplate(Services& services)
   // primary knobs ahead of everything else.)
   int order = 1;
   for (juce::Component* peer : std::initializer_list<juce::Component*>{
-           &inputSection_, &gate_, &pitch_, &toneSection_, &imageDim_, &outputSection_})
+           &inputSection_, &gate_, &pitch_, &compressor_, &toneSection_, &imageDim_, &outputSection_})
     peer->setExplicitFocusOrder(order++);
   input_.setExplicitFocusOrder(1);
   inputMode_->setExplicitFocusOrder(2);
@@ -391,7 +393,8 @@ void Faceplate::resized() {
   const int inputW = primary + (inputMode_->isVisible() ? kGroupGap + inputMode_->getWidth() : 0);
   const bool gate = gate_.isVisible(), pitch = pitch_.isVisible();
   const int effectsW =
-      (gate ? GateGroup::kWidth : 0) + (gate && pitch ? kEffectsGap : 0) + (pitch ? PitchGroup::kWidth : 0);
+      (gate ? GateGroup::kWidth : 0) + ((gate && pitch) ? kEffectsGap : 0) + (pitch ? PitchGroup::kWidth : 0) +
+      (compressor ? ((gate || pitch) ? kEffectsGap : 0) + CompressorGroup::kWidth : 0);
   const int toneW = 3 * primary + 2 * kToneGap + kGroupGap + box;
   const int imageW = StereoImageGroup::kWidth;
   const int outputW = box + kGroupGap + secondary + kGroupGap + primary;
@@ -415,6 +418,11 @@ void Faceplate::resized() {
   if (pitch) {
     pitch_.setTopLeftPosition(at(x), knobY(secondary));
     x += PitchGroup::kWidth;
+  }
+  if (compressor) {
+    if (gate || pitch) x += kEffectsGap;
+    compressor_.setTopLeftPosition(at(x), knobY(secondary));
+    x += CompressorGroup::kWidth;
   }
   if (effectsW > 0) x += gap;
 
