@@ -43,6 +43,7 @@ private:
   std::array<int, kMaxChannels> chorusWrite{}, delayWrite{};
   std::array<std::array<int, 4>, kMaxChannels> reverbWrite{};
   std::array<float, kMaxChannels> chorusLowpass{}, delayLowpass{};
+  std::array<std::array<float, 4>, kMaxChannels> reverbLowpass{};
   std::array<float, kMaxChannels> heldSample{};
   int loFiCounter = 0;
   float chorusPhase = 0.0f;
