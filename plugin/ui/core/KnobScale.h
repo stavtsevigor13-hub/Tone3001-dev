@@ -69,6 +69,10 @@ inline const KnobScale& gateDb() {
   return s;
 }
 
+// Global compressor threshold and ratio.
+inline const KnobScale& compressorThresholdDb() { return linear(-80, 0, "dB", 0); }
+inline const KnobScale& compressorRatio() { return linear(1, 12, ":1", 1); }
+
 // Gate deck. These mirror the APVTS ranges in Processor.cpp (the parameters
 // are stored in real units): release is a log map over 5-500 ms so the
 // tight end has resolution, hold and range are linear.
