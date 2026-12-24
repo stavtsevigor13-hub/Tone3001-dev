@@ -91,6 +91,8 @@ std::map<Key, String> buildTable() {
       knobDesktop("Mix", "dry/shifted blend. 100%: pure shift · lower: mix the dry back in.");
   t[Key::compressor] = knobDesktop("Compressor", "input compression threshold, -80 to 0 dB. Fixed 4:1 ratio, 10 ms attack and 100 ms release.");
   t[Key::compressorPower] = U("Compressor Power: global input compressor on/off.");
+  t[Key::compressorRatio] = knobDesktop("Ratio", "compression ratio, 1:1 to 12:1.");
+  t[Key::compressorMix] = knobDesktop("Mix", "parallel compression blend. 100%: fully compressed signal.");
   t[Key::toneBass] = knobDesktop("Bass", "tone stack lows, 0-10: ±20 dB shelf at 150 Hz.");
   t[Key::toneMiddle] = knobDesktop("Middle", "tone stack mids, 0-10: ±15 dB bell at 425 Hz.");
   t[Key::toneTreble] = knobDesktop("Treble", "tone stack highs, 0-10: ±10 dB shelf at 1.8 kHz.");
