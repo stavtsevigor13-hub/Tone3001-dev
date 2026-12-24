@@ -12,7 +12,7 @@
 #include <memory>
 #include <string>
 
-#include "block/BlockDetail.h"
+#include "block/BlockDetail.h"\n#include "block/PostDetail.h"
 #include "gallery/ChainView.h"
 #include "services/Services.h"
 #include "widgets/AccessibleGroup.h"
@@ -46,7 +46,7 @@ private:
 
   Services& services_;
   ChainView gallery_;
-  std::unique_ptr<BlockDetail> detail_;
+  std::unique_ptr<BlockDetail> detail_;\n  std::unique_ptr<PostDetail> postDetail_;
 };
 
 }  // namespace t3k::ui
